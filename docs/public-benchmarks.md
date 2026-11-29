@@ -208,6 +208,32 @@ three minutes for Claude Code, so its runs take longer overall. The results go t
 `~/.local/state/lcode/bench/<slice>-<agent>-<time>/`, and `lcode-bench.json` adds the agent and its
 version.
 
+### Results
+
+The four agents on the dev slice with qwen3.6-35b at 64K, 3 attempts each, on the
+[baseline](#baselines) laptop:
+
+| Agent | pass@1 | Terminal-Bench | SWE-bench | pass^3 | Timed out | Time |
+|---|---|---|---|---|---|---|
+| lcode 0.63.0 | 61% | 51% | 77% | 40% | 10 of 75 | 11.8 h |
+| Claude Code 2.1.332 | 52% | 47% | 60% | 36% | 8 of 75 | 14.9 h |
+| Codex 0.172.0 | 49% | 37% | 67% | 30% | 2 of 73 | 11.2 h |
+| OpenCode 1.19.6 | 39% | 31% | 50% | 20% | 1 of 75 | 8.0 h |
+
+- **lcode passed the most.** Claude Code's 9 points less is within the noise (±11); Codex's 13 and
+  OpenCode's 23 points less are beyond it.
+- **Where another agent did better:** Claude Code on `financial-document-processor` (3 of 3 against
+  0 of 3), `crack-7z-hash` and `cobol-modernization`; Codex on `cobol-modernization`,
+  `build-cython-ext` and `django__django-12774`. OpenCode did better on none.
+- **Why lcode lost them:** mostly time. All 3 `financial-document-processor` attempts ran out of the
+  20 minutes: lcode wrote its script before reading the documents and then kept correcting it, while
+  Claude Code extracted all the text with `pdftotext` and `tesseract` first and finished in 3–9
+  minutes. One of those attempts spent 12 minutes on a single 48K-token reply. The `cobol-modernization`
+  attempt that failed had 5 replies stopped for thinking too long ([`think_budget`](configuration.md)),
+  about 2 minutes each. Claude Code and Codex don't stop long thinking, and passed all 6 of their
+  attempts.
+- Codex's 2 missing attempts are installs that ran past Harbor's 6 minutes, not failures of the task.
+
 ## With Harbor directly
 
 `lcode.harbor:Lcode` is an ordinary Harbor agent, so every Harbor dataset and option works:
