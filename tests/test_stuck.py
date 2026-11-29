@@ -501,3 +501,26 @@ def test_a_dropped_reply_is_kept_where_the_user_can_read_it(make_agent):
     assert "Let me try to check the actual download page" in saved.read_text()
     shown = "".join(output(agent).split())  # a long path may be wrapped on screen
     assert "thedroppedreplyisin" in shown and saved.name in shown
+
+
+def test_without_anyone_to_ask_lcode_keeps_asking_after_replies_that_go_nowhere(make_agent):
+    """`lcode -p` has nobody to step in, and other agents keep asking until their time is up: 4 of lcode's 29
+    failed attempts on the dev slice stopped with time left after replies that went nowhere (#282)."""
+    agent = make_agent(
+        [reply(""), reply(" "), reply(""), reply(tool_calls=[call("bash", command="ls")]), reply("Done.")]
+    )
+    agent.keep_going = True
+    agent.run_turn("Build it")
+    assert agent.turn_status == "success" and agent.messages[-1]["content"] == "Done."
+    assert [p["think"] for p in agent.ollama.payloads] == [True, False, False, False, True]
+    notes = [m["content"] for m in agent.messages if m["role"] == "user" and m["content"].startswith("[lcode]")]
+    assert "3 replies in a row went nowhere: try a different approach" in notes[-1]
+    assert "in a row went nowhere" not in notes[0]
+
+
+def test_without_anyone_to_ask_replies_that_go_nowhere_still_end_the_request_at_last(make_agent):
+    agent = make_agent([reply("") for _ in range(7)])
+    agent.keep_going = True
+    agent.run_turn("Build it")
+    assert agent.turn_status == "loop" and len(agent.ollama.scripts) == 1  # the 6th in a row ends it
+    assert "ended without an answer, 6 times in a row" in " ".join(output(agent).split())

@@ -6,6 +6,13 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **`lcode -p` keeps asking after replies that go nowhere.** With nobody to step in, it stops the request after six
+  such replies in a row or twelve in one request, instead of two and four, and from the second in a row it asks for a
+  different approach. On the dev slice, 4 of lcode's 29 failed attempts had stopped this way with time left, where
+  other agents keep going until their time is up. The terminal session and programs using `lcode.api` stop as before.
+
 ## [0.66.0] - 2026-11-29
 
 ### Documentation

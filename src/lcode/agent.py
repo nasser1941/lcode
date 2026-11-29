@@ -44,6 +44,10 @@ if TYPE_CHECKING:
 
 MAX_STALLS = 2  # replies in a row that go round in circles or say nothing, before lcode stops the request
 MAX_STALLS_PER_REQUEST = 4  # such replies in one request, even with work in between
+# For `lcode -p`, where nobody can step in: other agents keep asking until their time is up, and 4 of lcode's 29
+# failed attempts on the dev slice stopped like this with time left (#282).
+KEEP_GOING_STALLS = 6
+KEEP_GOING_STALLS_PER_REQUEST = 12
 THOUGHT_TAIL = 1500  # characters of a stopped reply's thinking that the model gets back, so it needn't start over
 STALLED = {
     "circles": "the reply went round in circles, so lcode stopped it",
@@ -53,7 +57,7 @@ STALLED = {
 }
 
 
-def stall_note(trouble: str, thinking_off: bool = False, thought: str = "") -> str:
+def stall_note(trouble: str, thinking_off: bool = False, thought: str = "", in_row: int = 1) -> str:
     """What the model is told after a reply that went round in circles, thought too long or ended without a word.
 
     `thought` is the stopped reply's thinking: for one that thought too long, its end goes back to the model, so
@@ -72,6 +76,11 @@ def stall_note(trouble: str, thinking_off: bool = False, thought: str = "") -> s
         "something by running it, run it now instead of reasoning about it: for a window, take a screenshot (with "
         "actions for clicks or keys)."
     )
+    if in_row > 1:
+        note += (
+            f" {in_row} replies in a row went nowhere: try a different approach, starting with a command that shows "
+            "where things stand."
+        )
     if trouble == "overthought" and thought.strip():
         note += f"\n\nWhere your thinking had got to (its last part):\n\n{thought_tail(thought)}"
     return note
@@ -368,7 +377,12 @@ class Agent(PromptParts, Sessions, Checks, ContextWindow, ModelCalls):
                 stalled += self.reply_trouble != "overthought"
                 dropped = self.messages.pop()  # no answer, and circles would only fill the context
                 kept = self.keep_dropped(dropped)
-                if stalls < MAX_STALLS and stalled < MAX_STALLS_PER_REQUEST:
+                in_row, per_request = (
+                    (KEEP_GOING_STALLS, KEEP_GOING_STALLS_PER_REQUEST)
+                    if self.keep_going
+                    else (MAX_STALLS, MAX_STALLS_PER_REQUEST)
+                )
+                if stalls < in_row and stalled < per_request:
                     # The next reply runs with thinking off: asked again with it on, the model mostly started
                     # the same deliberation over (all 6 polyglot-rust-c attempts on the dev slice, #241).
                     pause = self.settings.think and self.can_skip_thinking()
@@ -380,10 +394,15 @@ class Agent(PromptParts, Sessions, Checks, ContextWindow, ModelCalls):
                             "acting (think_budget), so lcode stopped it"
                         )
                     self.console.print(Text(f"  ⎿ {what}: asking for a short answer{off}{kept}", style="yellow"))
-                    note = stall_note(self.reply_trouble, thinking_off=pause, thought=dropped.get("thinking") or "")
+                    note = stall_note(
+                        self.reply_trouble, thinking_off=pause, thought=dropped.get("thinking") or "", in_row=stalls
+                    )
                     self.messages.append({"role": "user", "content": note})
                     continue
-                times = "twice in a row" if stalls >= MAX_STALLS else f"{stalled} times in this request"
+                if stalls >= in_row:
+                    times = "twice in a row" if stalls == 2 else f"{stalls} times in a row"
+                else:
+                    times = f"{stalled} times in this request"
                 why = f"its replies went round in circles or ended without an answer, {times}"
                 if not escalated and self.can_escalate():
                     escalated = True
