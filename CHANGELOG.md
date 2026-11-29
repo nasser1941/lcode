@@ -6,6 +6,12 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- **lcode against Claude Code, Codex and OpenCode.** `docs/public-benchmarks.md`
+  has the four agents on the dev slice with the same model (qwen3.6-35b at 64K): lcode passed 61%, Claude Code
+  52%, Codex 49% and OpenCode 39%, with the tasks where another agent did better and why.
+
 ## [0.65.0] - 2026-11-26
 
 ### Added
