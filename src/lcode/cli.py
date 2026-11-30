@@ -550,6 +550,7 @@ def cmd_chat(args) -> None:
         media_request(agent, args.prompt, out, quiet)  # makes the image or video, then exits
     if args.escalate and args.prompt:
         agent.escalate_approved = True  # the flag is the user's OK for this run
+    agent.keep_going = bool(args.prompt)
     try:
         if quiet:
             agent.perms.approve = lambda request: False  # nobody to ask: refuse what needs permission

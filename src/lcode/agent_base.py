@@ -143,6 +143,8 @@ class AgentBase:
         self.session_name = ""
         self.session_title = ""
         self.interactive = True  # False for `lcode -p`: no end-of-session questions
+        # True for `lcode -p`: nobody can step in, so replies that go nowhere don't end the request as soon (#282)
+        self.keep_going = False
         self.comfy_process: subprocess.Popen | None = None  # the ComfyUI lcode started, stopped when it exits
         self.no_coding_model = ""  # why there's no coding model, when lcode started in image or video mode without
         from lcode.imageopts import Options as ImageOptions

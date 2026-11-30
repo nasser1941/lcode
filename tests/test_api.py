@@ -136,6 +136,17 @@ def test_output_stream_json_refuses_what_needs_asking(server, repo, capsys):
     assert lines[-1]["status"] == "max_steps" and not (repo / "y").exists()
 
 
+def test_lcode_p_keeps_asking_after_replies_that_go_nowhere(server, repo, capsys):
+    """Nobody can step in on `lcode -p`, so two empty replies in a row don't end it there (#282)."""
+    server.scripts = [reply(""), reply(""), reply("Done.")]
+    cli.main(["-p", "build it", "-r", str(repo), "--output", "json", "--no-mcp"])
+    data = json.loads(capsys.readouterr().out)
+    assert data["status"] == "success" and data["text"] == "Done."
+    with api.Session(repo) as session:  # a program's session, like a subagent, stops as before
+        server.scripts = [reply(""), reply(""), reply("never asked")]
+        assert session.run("build it").status == "loop"
+
+
 def raising(error: BaseException):
     """A model reply that stops with this error before its first words."""
     raise error

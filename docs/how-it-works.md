@@ -91,7 +91,9 @@ so the model acts instead of starting the same deliberation over. The dropped re
 message says where, so you can read what went round in circles. An empty reply, or one that filled the
 context before it said anything, gets the same second chance. When two replies in a row go nowhere, or
 four in one request, lcode stops it (status `loop`), offering the
-[stronger model](usage.md#a-stronger-model-when-stuck) first when one is set. An answer the context
+[stronger model](usage.md#a-stronger-model-when-stuck) first when one is set. With `lcode -p`, nobody
+can step in, so lcode keeps asking (thinking off, and from the second, for a different approach) until six
+replies in a row go nowhere, or twelve in one request. An answer the context
 cut off midway is kept, with a warning to `/compact` or use a larger `/context`.
 
 A reply can also think for a long time without repeating itself: weighing one option after another,
