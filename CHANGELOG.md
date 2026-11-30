@@ -13,6 +13,12 @@ All notable changes to lcode are documented here. The format follows
   different approach. On the dev slice, 4 of lcode's 29 failed attempts had stopped this way with time left, where
   other agents keep going until their time is up. The terminal session and programs using `lcode.api` stop as before.
 
+### Fixed
+
+- **Ollama stopping a reply that repeats itself no longer ends the request.** Ollama 0.40.18 aborts such a reply
+  ("token repeat limit reached"); lcode now drops it and asks for a short answer, as for a reply that goes round in
+  circles.
+
 ## [0.66.0] - 2026-11-29
 
 ### Documentation

@@ -39,6 +39,8 @@ GPU_MEMORY_ERRORS = (
     "requires more system memory",  # Ollama: the model and its context don't fit in RAM either
 )
 
+REPEAT_ABORT = "token repeat limit reached"  # how Ollama says it stopped a reply that kept repeating itself
+
 
 SAFE_NUM_BATCH = 512  # Ollama's default prompt batch
 # Characters a thinking token takes: qwen3.6's long thinking on the dev slice, as Ollama counted it (median 3.3).
@@ -301,6 +303,11 @@ class ModelCalls(AgentBase):
                     final = chunk
             if self.cancel is not None and self.cancel.is_set():
                 raise KeyboardInterrupt  # cancelled while the answer streamed: its end never came
+        except OllamaError as e:
+            # Ollama 0.40.18 aborts a reply that repeats itself, and the error ended the whole run (#282)
+            if REPEAT_ABORT not in str(e):
+                raise
+            self.reply_trouble = "circles"
         except KeyboardInterrupt:
             stop_spinner()
             md.flush()

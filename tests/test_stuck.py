@@ -5,6 +5,8 @@ that spent an hour on an Android build whose downloads this machine couldn't rea
 import os
 import stat
 
+import pytest
+
 from conftest import call, output, reply
 from lcode import checks
 from lcode.repeats import Circles
@@ -524,3 +526,33 @@ def test_without_anyone_to_ask_replies_that_go_nowhere_still_end_the_request_at_
     agent.run_turn("Build it")
     assert agent.turn_status == "loop" and len(agent.ollama.scripts) == 1  # the 6th in a row ends it
     assert "ended without an answer, 6 times in a row" in " ".join(output(agent).split())
+
+
+def test_a_reply_ollama_stops_for_repeating_itself_counts_as_going_round_in_circles(make_agent):
+    """Ollama 0.40.18 aborts a reply that repeats itself ("token repeat limit reached"). That error used to end the
+    whole run: one dev slice attempt stopped after 7 minutes with time left (#282)."""
+    from lcode.ollama import OllamaError
+
+    def aborted():
+        yield {"message": {"content": "Let me look at the regex again. Let me look at the regex again."}, "done": False}
+        raise OllamaError("Ollama error: prediction aborted, token repeat limit reached")
+
+    agent = make_agent([None, reply("The filter works now.")])
+    agent.ollama.scripts[0] = aborted()
+    agent.run_turn("Fix the filter")
+    assert agent.turn_status == "success" and agent.messages[-1]["content"] == "The filter works now."
+    assert "went round in circles" in agent.messages[-2]["content"]
+    assert [p["think"] for p in agent.ollama.payloads] == [True, False]
+
+
+def test_other_ollama_errors_still_end_the_request(make_agent):
+    from lcode.ollama import OllamaError
+
+    def broken():
+        raise OllamaError("Ollama error: model runner has unexpectedly stopped")
+        yield
+
+    agent = make_agent([None])
+    agent.ollama.scripts[0] = broken()
+    with pytest.raises(OllamaError):
+        agent.run_turn("Fix the filter")
