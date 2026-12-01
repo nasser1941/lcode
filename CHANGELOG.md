@@ -6,6 +6,13 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The model looks at the input before writing code that processes it.** The system prompt asks for a sample of the
+  real files first (with `head`, `pdftotext`, `jq` and the like). On `financial-document-processor`, lcode wrote a
+  287-line script before reading any document and ran out of time fixing it, where Claude Code printed the documents
+  first and passed.
+
 ## [0.67.0] - 2026-11-30
 
 ### Changed

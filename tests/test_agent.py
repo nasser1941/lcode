@@ -205,6 +205,13 @@ def test_system_prompt_includes_project_instructions(make_agent, repo):
     assert "Always use tabs." in agent.messages[0]["content"]
 
 
+def test_the_model_is_told_to_look_at_the_input_before_writing_code_for_it(make_agent):
+    """On financial-document-processor, lcode wrote a 287-line script before reading any document and timed out
+    fixing its regular expressions; Claude Code printed the documents first and passed 3 of 3 (#284)."""
+    prompt = make_agent().messages[0]["content"]
+    assert "look at a sample of the real input" in prompt and "then write the code for what you saw" in prompt
+
+
 @pytest.mark.parametrize(
     "text",
     [
