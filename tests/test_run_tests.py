@@ -120,6 +120,13 @@ AssertionError: expected 3 to be 4 // Object.is equality
 """
 
 
+def test_python_3_10_unittest_names_are_completed():
+    text = "FAIL: test_subtracts (test_calc.TestMore)\n" + "-" * 70 + "\nTraceback (most recent call last):\n"
+    text += '  File "/p/test_calc.py", line 18, in test_subtracts\nAssertionError: 2 != 1\n\n' + "-" * 70 + "\n"
+    failure = read(text)[1][0]
+    assert (failure.test, failure.location) == ("test_calc.TestMore.test_subtracts", "/p/test_calc.py:18")
+
+
 @pytest.mark.parametrize(
     ("text", "summary", "test", "location", "message"),
     [

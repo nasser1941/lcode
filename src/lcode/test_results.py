@@ -69,9 +69,10 @@ def unittest(output: str) -> tuple[str, list[Failure]]:
         body = rest[rules[0].end() : rules[1].start()] if len(rules) > 1 else rest[rules[0].end() :] if rules else ""
         files = UNITTEST_FILE.findall(body)
         lines = [line for line in body.strip().splitlines() if line.strip()]
-        test = head.group(3) if "." in head.group(3) else f"{head.group(3)}.{head.group(2)}"
-        where = f"{files[-1][0]}:{files[-1][1]}" if files else ""
-        failures.append(Failure(test, where, short(lines[-1]) if lines else ""))
+        method, where = head.group(2), head.group(3)  # Python 3.11+: "module.Class.method"; 3.10: "module.Class"
+        test = where if where.endswith("." + method) else f"{where}.{method}"
+        place = f"{files[-1][0]}:{files[-1][1]}" if files else ""
+        failures.append(Failure(test, place, short(lines[-1]) if lines else ""))
     ran = UNITTEST_RAN.search(output)
     summary = f"{ran.group(1)} ran, {ran.group(3) or ran.group(2)}" if ran else ""
     return summary, failures
