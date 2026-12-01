@@ -31,6 +31,7 @@ from lcode.tool_schemas import (
     VIEW_IMAGE_SCHEMA,
     WEB_FETCH_SCHEMA,
     WEB_SEARCH_SCHEMA,
+    run_tests_schema,
 )
 
 if TYPE_CHECKING:
@@ -289,6 +290,9 @@ class PromptParts(AgentBase):
             schemas.append(REPO_MAP_SCHEMA)  # a small repository's map is in the system prompt already
         if self.code_index() is not None:
             schemas.append(SEARCH_CODE_SCHEMA)
+        tests = None if self.planning() or self.no_changes else self.test_command()
+        if tests is not None:
+            schemas.append(run_tests_schema(tests.command))
         if self.mcp:
             schemas += self.mcp.schemas(self.settings.context)
         if self.allowed_tools is not None:

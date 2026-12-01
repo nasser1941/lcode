@@ -113,6 +113,15 @@ class Checks(AgentBase):
             self._check = (root, checks.find(root, self.settings.checks, self.settings.trust_project))
         return self._check[1]
 
+    def test_command(self) -> checks.Check | None:
+        """What the run_tests tool runs: the project's checks, also where lcode doesn't run them by itself (a
+        subagent, or `checks` off)."""
+        root = project_root_or_cwd(self.cwd)
+        if self._tests is None or self._tests[0] != root or self._tests[1] is None:  # tests may appear meanwhile
+            setting = "auto" if self.settings.checks == "off" else self.settings.checks
+            self._tests = (root, checks.find(root, setting, self.settings.trust_project))
+        return self._tests[1]
+
     def model_ran_checks(self, command: str, result: str) -> bool:
         """Whether a command the model ran was the project's checks, and they passed."""
         check = self.project_check()

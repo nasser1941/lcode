@@ -42,7 +42,7 @@ RERUN = frozenset(
         "skill", "agent", "present_plan",
     }
 )  # fmt: skip
-COMMANDS = frozenset({"bash", "bash_output", "bash_stop"})  # run again only with `commands`
+COMMANDS = frozenset({"bash", "bash_output", "bash_stop", "run_tests"})  # run again only with `commands`
 REFUSALS = ("A deny rule", "The user denied", "This needs the user's permission")  # answers the user gave
 # Folders a replay doesn't copy: they're big, and rebuilt by the project's tools.
 NOT_COPIED = (".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".tox")

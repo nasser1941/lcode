@@ -205,6 +205,7 @@ the Ollama server you configure, it only contacts the web when the model searche
 | `repl.py` | Prompt, key bindings, status bar, and slash commands, with the model, media, memory and checkpoint, and session commands in `repl_models.py`, `repl_media.py`, `repl_history.py` and `repl_sessions.py` |
 | `agent.py` | The tool loop. `Agent`'s state is in `agent_base.py`, and its system prompt and tools, model calls, context window, sessions and checks in `agent_prompt.py`, `agent_model.py`, `agent_context.py`, `agent_sessions.py` and `agent_checks.py` |
 | `tools.py` | The tools and running them, with the schemas in `tool_schemas.py`, what they share in `tool_helpers.py` and `tools_base.py`, and the file and shell tools in `tools_edit.py` and `tools_shell.py` |
+| `test_results.py` | Reading test runs (pytest, unittest, cargo, go, jest, vitest) for the `run_tests` tool |
 | `permissions.py` | Approval prompts and the read-only allowlist |
 | `servers/` | The MCP servers lcode ships for services without one: Encord, Valohai |
 | `mcp/` | MCP client: stdio and HTTP transports, OAuth sign-in, server settings, the catalog, `lcode mcp` |

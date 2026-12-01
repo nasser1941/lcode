@@ -6,6 +6,14 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A `run_tests` tool.** It runs the project's tests (the command lcode's checks use), or only the ones the model
+  names, and returns the failures as a short list (test, file and line, message) instead of the whole log. It reads
+  pytest, unittest, cargo, go, jest and vitest output, asks for permission like `bash`, and a full run after a change
+  counts as the model having run the checks. It's offered when the project has a test command, also with `checks`
+  off.
+
 ## [0.68.0] - 2026-12-01
 
 ### Changed

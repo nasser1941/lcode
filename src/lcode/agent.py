@@ -213,6 +213,8 @@ class Agent(PromptParts, Sessions, Checks, ContextWindow, ModelCalls):
             return f"agent({args.get('type', '')}: {args.get('description') or str(args.get('task', ''))[:50]})"
         if name == "bash":
             return f"$ {str(args.get('command', ''))[:60]}"
+        if name == "run_tests":
+            return f"run_tests({str(args.get('tests') or '')[:60]})"
         if name == "screenshot":
             what = args.get("url") or LEADING_CD.sub("", str(args.get("command") or ""))
             return f"screenshot({what[:60]})"
@@ -556,16 +558,20 @@ class Agent(PromptParts, Sessions, Checks, ContextWindow, ModelCalls):
                 for rel in self.tools.wrote:
                     if self.tools.before.get(rel, "") is None and checks.is_code(rel):
                         untested[rel] = None  # new in this request: it should run before the model says it works
-                if name == "bash":
-                    command = str(args.get("command", ""))
+                # What a shell command ran, and bash's own result: run_tests runs one too and reports it shorter
+                ran = (str(args.get("command", "")), result) if name == "bash" else None
+                if name == "run_tests":
+                    ran, self.tools.last_tests = self.tools.last_tests, None
+                if ran is not None:
+                    command, output = ran
                     commands.append(command)
-                    if not result.startswith(REFUSED):  # a command that wasn't allowed, or failed to start, ran nothing
-                        for rel in checks.exercised(command, result, untested):
+                    if not output.startswith(REFUSED):  # a command that wasn't allowed, or failed to start, ran nothing
+                        for rel in checks.exercised(command, output, untested):
                             del untested[rel]
-                        missing.update(dict.fromkeys(checks.not_found(result)))
+                        missing.update(dict.fromkeys(checks.not_found(output)))
                 if name in ("edit_file", "write_file", "apply_patch") and not result.startswith(REFUSED):
                     changed, verified = True, False
-                elif name == "bash" and changed and self.model_ran_checks(str(args.get("command", "")), result):
+                elif ran is not None and changed and self.model_ran_checks(*ran):
                     verified = True  # the model ran the checks itself, after its last change
                 if self.trace is not None:
                     self.trace.tool(call.get("id", ""), name, args, result, time.monotonic() - began)

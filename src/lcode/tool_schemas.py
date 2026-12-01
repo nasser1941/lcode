@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -307,6 +308,28 @@ LCODE_HELP_SCHEMA = _fn(
 )
 
 
+RUN_TESTS_SCHEMA = _fn(
+    "run_tests",
+    "Run the project's tests ({command}) and get back the failures as a short list: test, file:line, message. "
+    "Prefer it to running the tests with bash. Pass `tests` to run only some of them.",
+    {
+        "tests": {
+            "type": "string",
+            "description": "Optional: test files, ids or names to run, separated by spaces (e.g. "
+            "tests/test_api.py::test_login)",
+        },
+        "timeout": {"type": "integer", "description": "Seconds before the run is stopped (default 600)"},
+    },
+    [],
+)
+
+
+def run_tests_schema(command: str) -> dict:
+    schema = copy.deepcopy(RUN_TESTS_SCHEMA)
+    schema["function"]["description"] = schema["function"]["description"].format(command=f"`{command}`")
+    return schema
+
+
 OPTIONAL_SCHEMAS = [
     LCODE_HELP_SCHEMA,
     WEB_SEARCH_SCHEMA,
@@ -317,6 +340,7 @@ OPTIONAL_SCHEMAS = [
     LSP_SCHEMA,
     REPO_MAP_SCHEMA,
     SEARCH_CODE_SCHEMA,
+    RUN_TESTS_SCHEMA,
 ]
 
 
