@@ -6,6 +6,8 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-01
+
 ### Added
 
 - **A `run_tests` tool.** It runs the project's tests (the command lcode's checks use), or only the ones the model
@@ -1500,7 +1502,8 @@ First public release.
 - `AGENTS.md` project instructions and `/init` to generate them.
 - One-line installer for Linux and macOS.
 
-[Unreleased]: https://github.com/nasser1941/lcode/compare/v0.68.0...HEAD
+[Unreleased]: https://github.com/nasser1941/lcode/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/nasser1941/lcode/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/nasser1941/lcode/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/nasser1941/lcode/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/nasser1941/lcode/compare/v0.65.0...v0.66.0
