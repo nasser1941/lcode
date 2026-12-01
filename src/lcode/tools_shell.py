@@ -19,7 +19,7 @@ from rich.console import Group
 from rich.syntax import Syntax
 from rich.text import Text
 
-from lcode import config, secretscan
+from lcode import checks, config, secretscan, test_results
 from lcode.context import OutputSpool
 from lcode.jobs import JobError, describe, stop_leftovers
 from lcode.permissions import bash_key, is_read_only
@@ -259,6 +259,30 @@ class ShellTools(ToolboxBase):
             f'bash_output(id="{job.id}") and stop it with bash_stop(id="{job.id}") when it\'s no longer needed.\n'
             f"Output so far:\n{first or '(none yet)'}{note}"
         )
+
+    def t_run_tests(self, tests: str = "", timeout: int = 0) -> str:
+        """The project's tests (or some of them), through bash, with the failures as a short list (#203)."""
+        self.last_tests = None
+        check = self.agent.test_command()
+        if check is None:
+            raise ToolError("lcode found no test command in this project: run the tests with bash")
+        try:
+            command = test_results.narrowed(check.command, str(tests or ""))
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        seconds = int(timeout or checks.TIMEOUT)
+        result = self.t_bash(command, timeout=seconds)
+        code = checks.exit_code(result)
+        if code is None:
+            return result  # it didn't run: not allowed, or the sandbox didn't start
+        self.last_tests = (command, result)
+        output = checks.EXIT.sub("", result).rstrip()
+        if checks.timed_out(result):
+            return (
+                test_results.report(command, output, None) + f"\n\nIt was stopped after {seconds} s: pass a "
+                "longer `timeout`, or run fewer tests."
+            )
+        return test_results.report(command, output, code)
 
     def t_bash_output(self, id: str) -> str:
         try:

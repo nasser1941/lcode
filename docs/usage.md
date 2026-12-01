@@ -165,6 +165,7 @@ or out-of-order step now and then, and an odd claim in the sentences after the c
 | `grep` | Regex search with ripgrep (falls back to Python if ripgrep is missing) |
 | `bash` | Run a shell command with live output, a timeout and a persistent working directory (a `cd` within the project is kept, one out of it isn't); with `background`, keep it running ([details](#background-commands)) |
 | `bash_output`, `bash_stop` | Read what a background command printed since last time; stop it |
+| `run_tests` | Run the project's tests (the [checks](#checks-before-done) command), or some of them, and get back the failures as a short list: test, file and line, message. Reads pytest, unittest, cargo, go, jest and vitest; for other output, the end of it. Asks like `bash` |
 | `todo_write` | Keep a visible task list for multi-step work, with notes (decisions, findings) that survive when old messages are removed; `/status` shows them |
 | `web_search` | Search the web for current information (needs a [search provider](#web-search)) |
 | `web_fetch` | Read a web page or text file by URL as clean text |
