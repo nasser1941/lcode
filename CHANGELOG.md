@@ -6,6 +6,8 @@ All notable changes to lcode are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-01
+
 ### Changed
 
 - **The model looks at the input before writing code that processes it.** The system prompt asks for a sample of the
@@ -1490,7 +1492,8 @@ First public release.
 - `AGENTS.md` project instructions and `/init` to generate them.
 - One-line installer for Linux and macOS.
 
-[Unreleased]: https://github.com/nasser1941/lcode/compare/v0.67.0...HEAD
+[Unreleased]: https://github.com/nasser1941/lcode/compare/v0.68.0...HEAD
+[0.68.0]: https://github.com/nasser1941/lcode/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/nasser1941/lcode/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/nasser1941/lcode/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/nasser1941/lcode/compare/v0.64.0...v0.65.0
